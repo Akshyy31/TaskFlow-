@@ -32,9 +32,8 @@ def get_db():
         db.close()
 
 
-# -----------------------
+
 # HASHING / VERIFY
-# -----------------------
 def hash_password(password: str):
     return ph.hash(password)
 
@@ -47,18 +46,13 @@ def verify_password(password: str, hashed: str):
         return False
 
 
-# -----------------------
 # CREATE JWT TOKEN
-# -----------------------
 def create_token(data: dict):
     data = data.copy()
     data["exp"] = datetime.utcnow() + timedelta(minutes=TOKEN_EXPIRE_MINUTES)
     return jwt.encode(data, SECRET, algorithm=ALGO)
 
-
-# -----------------------
-# TOKEN EXTRACTOR
-# -----------------------
+# token ectract
 def get_token_header(authorization: str = Header(None)):
     if authorization is None:
         raise HTTPException(401, "Authorization header missing")
@@ -69,9 +63,7 @@ def get_token_header(authorization: str = Header(None)):
     return authorization.split(" ")[1]
 
 
-# -----------------------
 # GET CURRENT USER
-# -----------------------
 def get_current_user(
     token: str = Depends(get_token_header),
     db: Session = Depends(get_db)
