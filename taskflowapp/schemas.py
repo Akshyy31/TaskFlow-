@@ -1,18 +1,18 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,EmailStr,Field
 from typing import Optional
 
 
 class UserCreate(BaseModel):
     username: str
-    password: str
-    role: str
+    email: EmailStr
+    password: str = Field(min_length=6)
+    confirm_password: str = Field(min_length=6)
 
 class Login(BaseModel):
     username: str
     password: str
 
 
-# TASK SCHEMAS
 class TaskCreate(BaseModel):
     title: str
     description: Optional[str] = None

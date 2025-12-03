@@ -2,45 +2,40 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from taskflowapp.schemas import UserCreate, Login
-from taskflowapp.security import (
-    hash_password, verify_password, create_token, get_db
-)
+from taskflowapp.security import hash_password, verify_password, create_token, get_db
 from taskflowapp.models import User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-# -----------------------
-# REGISTER
-# -----------------------
+# register
 @router.post("/register")
 def register(payload: UserCreate, db: Session = Depends(get_db)):
 
-    # validate role
-    role = payload.role.lower()
-    if role not in ["developer", "manager"]:
-        raise HTTPException(400, "Role must be 'developer' or 'manager'")
+    if payload.password != payload.confirm_password:
+        raise HTTPException(400, "Passwords do not match")
 
-    # check username exists
-    existing = db.query(User).filter(User.username == payload.username).first()
-    if existing:
-        raise HTTPException(400, "Username already taken")
+    if db.query(User).filter(User.username == payload.username).first():
+        raise HTTPException(400, "Username already exists")
 
-    # create user
+    if db.query(User).filter(User.email == payload.email).first():
+        raise HTTPException(400, "Email already exists")
+    
     user = User(
         username=payload.username,
+        email=payload.email,
         password_hash=hash_password(payload.password),
-        role=role
+        role="developer",   # give the role forcefully
     )
 
     db.add(user)
     db.commit()
-    return {"message": f"{role} created successfully"}
+    db.refresh(user)
+
+    return {"message": "Developer registered successfully"}
 
 
-# -----------------------
-# LOGIN
-# -----------------------
+#login
 @router.post("/login")
 def login(payload: Login, db: Session = Depends(get_db)):
 

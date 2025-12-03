@@ -12,7 +12,7 @@ developer_only = require_role("developer")
 # GET ONLY MY TASKS
 # -----------------------
 @router.get("/tasks")
-def get_my_tasks(
+def get_tasks(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
     _=Depends(developer_only),  # role check only
@@ -23,7 +23,7 @@ def get_my_tasks(
 
 # UPDATE ONLY TASK STATUS
 @router.patch("/tasks/{task_id}")
-def update_my_task_status(
+def update_task_status(
     task_id: int,
     payload: StatusUpdate,
     db: Session = Depends(get_db),

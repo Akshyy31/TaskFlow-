@@ -4,14 +4,15 @@ from taskflowapp.security import hash_password
 
 db = SessionLocal()
 
-pm = User(
+user = User(
     username="project_manager",
-    password_hash=hash_password("manager@123"),
+    email="projectmanager@gmail.com", 
+    password_hash=hash_password("admin123"),
     role="manager"
 )
 
-db.add(pm)
+db.add(user)
 db.commit()
 db.close()
 
-print("project manager user created")
+print("Seeded successfully!")

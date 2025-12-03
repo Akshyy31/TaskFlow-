@@ -4,10 +4,12 @@ from taskflowapp.database import Base
 
 class User(Base):
     __tablename__ = "users"
+
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, nullable=False)
+    email = Column(String, unique=True, nullable=False, index=True)   # ← ADD THIS
     password_hash = Column(String, nullable=False)
-    role = Column(String, nullable=False,default="todo")  # "developer" or "manager"
+    role = Column(String, nullable=False)
 
 class Task(Base):
     __tablename__ = "tasks"
