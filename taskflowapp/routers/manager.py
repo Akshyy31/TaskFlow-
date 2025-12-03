@@ -93,3 +93,12 @@ def delete_task(
     db.commit()
 
     return {"message": "Task deleted"}
+
+
+@router.get("/developers")
+def get_all_developers(
+    db: Session = Depends(get_db),
+    manager = Depends(require_role("manager"))
+):
+    developers = db.query(User).filter(User.role == "developer").all()
+    return developers
