@@ -7,23 +7,16 @@ from datetime import datetime, timedelta
 from taskflowapp.database import SessionLocal
 from taskflowapp.models import User
 
-# -----------------------
 # JWT SETTINGS
-# -----------------------
 SECRET = "taskflow_secret"
 ALGO = "HS256"
-TOKEN_EXPIRE_MINUTES = 60  # 1 hour
+TOKEN_EXPIRE_MINUTES = 60 
 
-
-# -----------------------
 # PASSWORD HASHER
-# -----------------------
 ph = PasswordHasher()
 
 
-# -----------------------
 # DATABASE DEPENDENCY
-# -----------------------
 def get_db():
     db = SessionLocal()
     try:
@@ -52,7 +45,7 @@ def create_token(data: dict):
     data["exp"] = datetime.utcnow() + timedelta(minutes=TOKEN_EXPIRE_MINUTES)
     return jwt.encode(data, SECRET, algorithm=ALGO)
 
-# token ectract
+# token extract
 def get_token_header(authorization: str = Header(None)):
     if authorization is None:
         raise HTTPException(401, "Authorization header missing")
@@ -85,9 +78,7 @@ def get_current_user(
         raise HTTPException(401, "Invalid or expired token")
 
 
-# -----------------------
 # ROLE CHECKER
-# -----------------------
 def require_role(role: str):
     def wrapper(current_user = Depends(get_current_user)):
         if current_user.role.lower() != role.lower():

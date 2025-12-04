@@ -8,9 +8,7 @@ router = APIRouter(prefix="/developer", tags=["developer"])
 developer_only = require_role("developer")
 
 
-# -----------------------
-# GET ONLY MY TASKS
-# -----------------------
+# get task for developer
 @router.get("/tasks")
 def get_tasks(
     db: Session = Depends(get_db),
@@ -21,7 +19,7 @@ def get_tasks(
     return tasks
 
 
-# UPDATE ONLY TASK STATUS
+# update task status
 @router.patch("/tasks/{task_id}")
 def update_task_status(
     task_id: int,

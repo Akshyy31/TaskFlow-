@@ -7,6 +7,11 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Taskflow API")
 
+@app.get('/')
+def greet():
+    return "Welocome to Taskflow Managent"
+
+
 app.include_router(auth_router)
 app.include_router(manager.router)
 app.include_router(developer.router)

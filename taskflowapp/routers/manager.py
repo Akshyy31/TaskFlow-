@@ -29,7 +29,6 @@ def create_task(
         assignee_id=payload.assignee_id,
         status="todo",
     )
-
     db.add(task)
     db.commit()
     db.refresh(task)
@@ -46,7 +45,6 @@ def get_tasks(
     current_user=Depends(manager_only),
 ):
     query = db.query(Task)
-
     if status:
         query = query.filter(Task.status == status)
     if assignee_id:
@@ -61,19 +59,14 @@ def update_task(
     task_id: int,
     payload: TaskUpdate,
     db: Session = Depends(get_db),
-    current_user = Depends(manager_only)
+    current_user=Depends(manager_only),
 ):
     task = db.query(Task).filter(Task.id == task_id).first()
-
     if not task:
         raise HTTPException(404, "Task not found")
-
-    # Apply only fields that were sent in request
     update_data = payload.dict(exclude_unset=True)
-
     for field, value in update_data.items():
         setattr(task, field, value)
-
     db.commit()
     db.refresh(task)
     return task
@@ -97,8 +90,7 @@ def delete_task(
 
 @router.get("/developers")
 def get_all_developers(
-    db: Session = Depends(get_db),
-    manager = Depends(require_role("manager"))
+    db: Session = Depends(get_db), manager=Depends(require_role("manager"))
 ):
     developers = db.query(User).filter(User.role == "developer").all()
     return developers
